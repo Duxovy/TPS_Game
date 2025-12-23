@@ -15,7 +15,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] int jumpCount, fallingDistance4Roll, hardFallingDistance;
     [Header("References")]
     public InputActionReference walkingReference, runningReference, jumpingReference;
-    bool isWalking, isRunning, isJumping, isGrounded, wasGrounded;
+    bool isWalking, isRunning, isJumping, wasGrounded;
     float targetAnimValue, peakY, fallDistance;
     int backupJumpCount;
     CharacterController controller;
@@ -30,7 +30,6 @@ public class PlayerMovement : MonoBehaviour
     }
     void Update()
     {
-        isGrounded = controller.isGrounded;
         if(controller.isGrounded && playerVelocity.y<0)
         {
             playerVelocity.y=-2;
@@ -157,5 +156,9 @@ public class PlayerMovement : MonoBehaviour
         walkingReference.action.Disable();
         runningReference.action.Disable();
         jumpingReference.action.Disable();
+    }
+    public void BoostSpeed(float multiplier) // PlayerInteractions icin
+    {
+        controller.Move(finalMove*Time.deltaTime*multiplier);
     }
 }

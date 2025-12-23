@@ -8,17 +8,25 @@ public class Attack : MonoBehaviour
     [Header("General Settings")]
     [SerializeField] float weaponsSpawnOffsetY, weaponsSpawnOffsetForward, weaponsSpinSpeed;
     [Header("Shuriken 1 Settings")]
-    [SerializeField] float shuriken1Speed;
+    [SerializeField] float shuriken1Speed, shuriken1CooldownTime;
+    [SerializeField] int maxShuriken1Count;
     [SerializeField] Transform shuriken1Transform;
     [Header("Shuriken 8 Settings")]
-    [SerializeField] float shuriken8Range, shuriken8Speed;
+    [SerializeField] float shuriken8Range, shuriken8Speed, shuriken8CooldownTime;
+    [SerializeField] int maxShuriken8Count;
     [SerializeField] Transform shuriken8Transform;
     public InputActionReference defaultAttackInput, UpRightShotInput, DownShotInput, RightArrowInput, LeftArrowInput;
     Vector3 weaponsStartPosition, shuriken8TargetPosition, currentShuriken1Velocity, weaponMoveDirection;
     LayerMask layerMask = -1;
-    float startingVelocityY4Shuriken1;
-    bool isDefaultAttacking, isAngledShot;
+    float startingVelocityY4Shuriken1, shuriken1NextAttackTime, shuriken8NextAttackTime;
     float gravity = 9.81f;
+    bool isDefaultAttacking, isAngledShot;
+    int currentShuriken1Count, currentShuriken8Count;
+    void Awake()
+    {
+        currentShuriken1Count = maxShuriken1Count;
+        currentShuriken8Count = maxShuriken8Count;
+    }
     void WeaponsStartPosition()
     {
         if(transform.eulerAngles.y<30)
@@ -34,7 +42,20 @@ public class Attack : MonoBehaviour
     {
         if(defaultAttackInput.action.WasPressedThisFrame() && !isDefaultAttacking && !DownShotInput.action.IsPressed() && !(transform.eulerAngles.y<30 && UpRightShotInput.action.IsPressed() && RightArrowInput.action.IsPressed()) && !(transform.eulerAngles.y>150 && UpRightShotInput.action.IsPressed() && LeftArrowInput.action.IsPressed()))
         {
-            PrepareDefaultAttack();
+            if(currentShuriken8Count==0)
+            {
+                shuriken8NextAttackTime = Time.time + shuriken8CooldownTime;
+            }
+            if(currentShuriken8Count>0)
+            {
+                PrepareDefaultAttack();
+            }
+            else if(Time.time>shuriken8NextAttackTime)
+            {
+                currentShuriken8Count = maxShuriken8Count;
+                currentShuriken8Count++;
+            }
+            currentShuriken8Count--;
         }
         if(isDefaultAttacking)
         {
@@ -42,7 +63,20 @@ public class Attack : MonoBehaviour
         }
         if(defaultAttackInput.action.WasPressedThisFrame() && !isAngledShot && ((transform.eulerAngles.y<30 && RightArrowInput.action.IsPressed()) || (transform.eulerAngles.y>150 && LeftArrowInput.action.IsPressed())))
         {
-            PrepareAngledShot();
+            if(currentShuriken1Count==0)
+            {
+                shuriken1NextAttackTime = Time.time + shuriken1CooldownTime;
+            }
+            if(currentShuriken1Count>0)
+            {
+                PrepareAngledShot();
+            }
+            else if(Time.time>shuriken1NextAttackTime)
+            {
+                currentShuriken1Count = maxShuriken1Count;
+                currentShuriken1Count++;
+            }
+            currentShuriken1Count--;
         }
         if(isAngledShot)
         {
