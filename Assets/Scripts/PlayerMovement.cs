@@ -17,12 +17,13 @@ public class PlayerMovement : MonoBehaviour
     public InputActionReference walkingReference, runningReference, jumpingReference;
     [SerializeField] Transform steamPosition;
     bool isWalking, isRunning, isJumping, wasGrounded;
-    float targetAnimValue, peakY, fallDistance, height4Steam;
+    bool isInterractingSteam = false;
+    float targetAnimValue, peakY, fallDistance, height4Steam, steamPushingForce;
     int backupJumpCount;
     CharacterController controller;
     Animator animator;
     Vector2 moveInput;
-    Vector3 playerVelocity, move, horizontalMove, finalMove, speedBoost, steamPushingForce;
+    Vector3 playerVelocity, move, horizontalMove, finalMove, speedBoost, steamPushingVector;
     void Start()
     {
         controller = GetComponent<CharacterController>();
@@ -45,7 +46,15 @@ public class PlayerMovement : MonoBehaviour
             {
                 peakY = transform.position.y;
             }
-            playerVelocity.y -= gravity*Time.deltaTime;
+            if(!isInterractingSteam)
+            {
+                steamPushingForce = 0;
+                playerVelocity.y -= gravity * Time.deltaTime;
+            }
+            else
+            {
+                playerVelocity.y = 0;
+            }
         }
         else
         {
@@ -166,7 +175,22 @@ public class PlayerMovement : MonoBehaviour
     public void SteamPushing(float steamPushingMaxForce, float steamForceRange)
     {
         height4Steam = transform.position.y-steamPosition.position.y;
-        steamPushingForce = new Vector3(0, steamPushingMaxForce*(1-height4Steam/steamForceRange), 0);
-        controller.Move(steamPushingForce*Time.deltaTime);
+        steamPushingForce += steamPushingMaxForce*(1-height4Steam/steamForceRange)*Time.deltaTime;
+        steamPushingVector = new Vector3(0, steamPushingForce, 0);
+        controller.Move(steamPushingVector);
+    }
+    void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Steam"))
+        {
+            isInterractingSteam = true;
+        }
+    }
+    void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag("Steam"))
+        {
+            isInterractingSteam = false;
+        }
     }
 }
