@@ -2,31 +2,35 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 public class Interractions : MonoBehaviour
 {
-    [SerializeField] float multiplier, boostSpeedTime;
+    [SerializeField] float multiplierX, multiplierY, speedBoostTime;
     public InputActionReference interactInputReference;
-    float boostingLastTime;
-    bool isBoosting;
+    float speedBoostingLastTime;
+    bool isSpeedBoosting;
     GameObject currentInteractableObject;
     void Update()
     {
+        SpeedBoost();
+    }
+    void SpeedBoost()
+    {
         if(interactInputReference.action.WasPressedThisFrame() && currentInteractableObject != null)
         {
-            isBoosting = true;
-            boostingLastTime = Time.time + boostSpeedTime;
+            isSpeedBoosting = true;
+            speedBoostingLastTime = Time.time + speedBoostTime;
             Destroy(currentInteractableObject);
         }
-        if(Time.time<boostingLastTime && isBoosting)
+        if(Time.time<speedBoostingLastTime && isSpeedBoosting)
         {
             BlueBottle();
         }
         else
         {
-            isBoosting = false;
+            isSpeedBoosting = false;
         }
     }
     void OnTriggerEnter(Collider other)
     {
-        if(other.CompareTag("BlueBottle"))
+        if(other.CompareTag("SpeedBoost"))
         {
             currentInteractableObject = other.gameObject;
         }
@@ -41,7 +45,7 @@ public class Interractions : MonoBehaviour
     void BlueBottle()
     {
         PlayerMovement movementScript = GetComponent<PlayerMovement>();
-        movementScript.BoostSpeed(multiplier);
+        movementScript.BoostSpeed(multiplierX, multiplierY);
     }
     void OnEnable()
     {

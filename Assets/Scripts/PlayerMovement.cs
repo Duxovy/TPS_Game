@@ -15,13 +15,14 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] int jumpCount, fallingDistance4Roll, hardFallingDistance;
     [Header("References")]
     public InputActionReference walkingReference, runningReference, jumpingReference;
+    [SerializeField] Transform steamPosition;
     bool isWalking, isRunning, isJumping, wasGrounded;
-    float targetAnimValue, peakY, fallDistance;
+    float targetAnimValue, peakY, fallDistance, height4Steam;
     int backupJumpCount;
     CharacterController controller;
     Animator animator;
     Vector2 moveInput;
-    Vector3 playerVelocity, move, horizontalMove, finalMove;
+    Vector3 playerVelocity, move, horizontalMove, finalMove, speedBoost, steamPushingForce;
     void Start()
     {
         controller = GetComponent<CharacterController>();
@@ -157,8 +158,15 @@ public class PlayerMovement : MonoBehaviour
         runningReference.action.Disable();
         jumpingReference.action.Disable();
     }
-    public void BoostSpeed(float multiplier) // PlayerInteractions icin
+    public void BoostSpeed(float multiplierX, float multiplierY) // PlayerInteractions icin
     {
-        controller.Move(finalMove*Time.deltaTime*multiplier);
+        speedBoost = new Vector3(0,playerVelocity.y*(multiplierY-1) , (multiplierX-1)*walkingSpeed*move.z);
+        controller.Move(speedBoost*Time.deltaTime);
+    }
+    public void SteamPushing(float steamPushingMaxForce, float steamForceRange)
+    {
+        height4Steam = transform.position.y-steamPosition.position.y;
+        steamPushingForce = new Vector3(0, steamPushingMaxForce*(1-height4Steam/steamForceRange), 0);
+        controller.Move(steamPushingForce*Time.deltaTime);
     }
 }
