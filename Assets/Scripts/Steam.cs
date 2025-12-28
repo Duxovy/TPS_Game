@@ -5,10 +5,10 @@ public class Steam : MonoBehaviour
 {
     [SerializeField] float steamPushingMaxForce, steamForceRange;
     [SerializeField] PlayerMovement movementScript;
-    bool isInterractingSteam = false;
+    bool isInteractingSteam = false;
     void Update()
     {
-        if(isInterractingSteam)
+        if(isInteractingSteam)
         {
             movementScript.SteamPushing(steamPushingMaxForce, steamForceRange);
         }
@@ -17,14 +17,14 @@ public class Steam : MonoBehaviour
     {
         if(other.CompareTag("Player"))
         {
-            isInterractingSteam = true;
+            isInteractingSteam = true;
         }
     }
     void OnTriggerExit(Collider other)
     {
         if(other.CompareTag("Player"))
         {
-            isInterractingSteam = false;
+            isInteractingSteam = false;
         }
     }
 }
