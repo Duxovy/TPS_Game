@@ -12,13 +12,13 @@ public class PlayerMovement : MonoBehaviour
     [Header("Movement Speed")]
     [SerializeField] float walkingSpeed, runningSpeed, jumpingHeight, animTransitionTime, rotationSpeed4Walk, rotationSpeed4Run, gravity;
     [Header("Jump")]
-    [SerializeField] int jumpCount, fallingDistance4Roll, hardFallingDistance;
+    [SerializeField] int jumpCount;
     [Header("References")]
     public InputActionReference walkingReference, runningReference, jumpingReference;
     [SerializeField] Transform steamPosition;
-    bool isWalking, isRunning, isJumping, wasGrounded;
+    bool isWalking, isRunning, isJumping;
     bool isInterractingSteam = false;
-    float targetAnimValue, peakY, fallDistance, height4Steam, steamPushingForce;
+    float targetAnimValue, height4Steam, steamPushingForce;
     int backupJumpCount;
     CharacterController controller;
     Animator animator;
@@ -32,20 +32,8 @@ public class PlayerMovement : MonoBehaviour
     }
     void Update()
     {
-        if(controller.isGrounded && playerVelocity.y<0)
-        {
-            playerVelocity.y=-2;
-        }
-        if(!controller.isGrounded && wasGrounded)
-        {
-            peakY = transform.position.y;
-        }
         if(!controller.isGrounded)
         {
-            if(transform.position.y > peakY)
-            {
-                peakY = transform.position.y;
-            }
             if(!isInterractingSteam)
             {
                 steamPushingForce = 0;
@@ -66,25 +54,6 @@ public class PlayerMovement : MonoBehaviour
         }
         Walk();
         Run();
-        if(controller.isGrounded && !wasGrounded)
-        {
-            fallDistance = peakY-transform.position.y;
-            ResetLandingBools();
-            animator.SetTrigger("NotJump");
-            if(fallDistance>hardFallingDistance)
-            {
-                animator.SetBool("IsHigh", true);
-            }
-            else if(fallDistance>fallingDistance4Roll)
-            {
-                animator.SetBool("IsMid", true);
-            }
-            else
-            {
-                animator.SetBool("IsLow", true);
-            }
-            peakY = transform.position.y;
-        }
         Jump();
         finalMove = horizontalMove;
         finalMove.y = playerVelocity.y;
@@ -106,8 +75,7 @@ public class PlayerMovement : MonoBehaviour
         animator.SetFloat("Speed", targetAnimValue, animTransitionTime, Time.deltaTime);
         animator.SetBool("IsGrounded", controller.isGrounded);
         controller.Move(finalMove*Time.deltaTime);
-        wasGrounded=controller.isGrounded;
-        animator.SetBool("WasGrounded", wasGrounded);
+        animator.SetFloat("VelocityY", playerVelocity.y);
     }
     void Walk()
     {
@@ -135,7 +103,6 @@ public class PlayerMovement : MonoBehaviour
     {
         if(isJumping)
         {
-            ResetLandingBools();
             if(jumpCount<backupJumpCount)
             {
                 playerVelocity.y = gravity*jumpingHeight/2;
@@ -146,14 +113,8 @@ public class PlayerMovement : MonoBehaviour
             }
             isJumping = false;
             jumpCount--;
-            animator.SetTrigger("Jump");
+            animator.SetTrigger("IsJumping");
         }
-    }
-    void ResetLandingBools()
-    {
-        animator.SetBool("IsHigh", false);
-        animator.SetBool("IsMid", false);
-        animator.SetBool("IsLow", false);
     }
     void OnEnable()
     {
