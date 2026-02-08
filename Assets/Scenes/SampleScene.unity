@@ -6908,8 +6908,6 @@ MonoBehaviour:
   rotationSpeed4Run: 7
   gravity: 9.81
   jumpCount: 2
-  fallingDistance4Roll: 3
-  hardFallingDistance: 7
   walkingReference: {fileID: 194801313}
   runningReference: {fileID: 1516499152}
   jumpingReference: {fileID: 567024113}

@@ -32,12 +32,16 @@ public class PlayerMovement : MonoBehaviour
     }
     void Update()
     {
+        if(controller.isGrounded)
+        {
+            playerVelocity.y = 0;
+        }
         if(!controller.isGrounded)
         {
             if(!isInterractingSteam)
             {
                 steamPushingForce = 0;
-                playerVelocity.y -= gravity * Time.deltaTime;
+                playerVelocity.y -= gravity*Time.deltaTime;
             }
             else
             {
